@@ -8,6 +8,6 @@
 | iPhone・Instagram 內建 |  |  |  |  |  |
 | iPhone・Threads 內建 |  |  |  |  |  |
 | iPhone・Safari |  |  |  |  |  |
-| Android・Instagram 內建 |  |  |  |  |  |
-| Android・Chrome |  |  |  |  |  |
+| Android・Instagram 內建 | 未測 | 未測 | 未測 | 未測 | 未測 |
+| Android・Chrome | 未測 | 未測 | 未測 | 未測 | 未測 |
 | LINE 聊天室點開 |  |  |  |  |  |
