@@ -136,8 +136,11 @@ if(q!==shown){shown=q;const o=S[q];$('nm').textContent=o.n;$('sb').textContent=o
 $('lab').style.opacity=Math.max(0,1-Math.min(p,1-p)*5);
 $('dr').style.display=fx?'none':'';if(fx)theme(k,n,p,t);else dive(k,n,p,t)}
 self.__f=(x,m,t)=>{self.__stop=1;u=x;for(let i=0;i<14;i++)frame(t||1);return fx.ready(((Math.floor(x+1e-6)%K)+K)%K)};
+// 量測：網址加 ?fps 時，左上角顯示最近 300 格的每格時間；平常不建立任何元素
+const meter=/[?&]fps\b/.test(location.search)&&(()=>{const e=document.createElement('pre'),a=[];let i=0;e.id='fps';e.setAttribute('aria-hidden','true');e.style.cssText='position:fixed;left:8px;top:8px;margin:0;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.78);color:#fff;font:600 14px/1.45 ui-monospace,Menlo,monospace;pointer-events:none';document.body.append(e);
+return g=>{a[i++%300]=g;if(i%10)return;const s=[...a].sort((x,y)=>x-y),at=q=>s[Math.floor((s.length-1)*q)].toFixed(1);e.textContent=`中位數 ${at(.5)} ms\n95% ${at(.95)} ms\n解析度 ${fx?fx.dpr:'純色版'}\n畫面 ${W}×${H}\n格數 ${s.length}`}})();
 let last=0,slow=0,lu=-1;
-function loop(ms){if(self.__stop)return;requestAnimationFrame(loop);const dt=Math.min(.1,(ms-last)/1000);last=ms;if(!ready||document.hidden||!sc.clientHeight)return;
+function loop(ms){if(self.__stop)return;requestAnimationFrame(loop);const gap=ms-last,dt=Math.min(.1,gap/1000);if(meter&&last)meter(gap);last=ms;if(!ready||document.hidden||!sc.clientHeight)return;
 const g=sc.scrollTop/H;if(!isFinite(u))u=g;u+=(g-u)*(1-Math.exp(-dt*7));if(Math.abs(g-u)<.0006)u=g;for(const i of[0,1])tilt[i]+=(tg[i]-tilt[i])*(1-Math.exp(-dt*4));
 if(still)u=cur();if(still&&u===lu&&!dirty&&!(fx&&fx.pending()))return;lu=u;dirty=false;frame(still?0:ms/1000);
 const Q=fx;if(Q){slow=dt>.027?slow+1:Math.max(0,slow-1);if(slow>45&&Q.dpr>1){Q.dpr-=.25;slow=0;mkey='';}}}

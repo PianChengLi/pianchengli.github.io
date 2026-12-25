@@ -116,7 +116,17 @@ def main():
         ok('慢速網路 背景未到仍可換頁', slow("nm.textContent=='Instagram'", 4) and not late, (name(pg), late))
         slow('false', 6)
         while held: held.pop(0)[1].continue_()  # 關閉前放行剩下的請求
-        ok('慢速網路 沒有程式錯誤', late and not err, (late, err)); c.close(); b.close()
+        ok('慢速網路 沒有程式錯誤', late and not err, (late, err)); c.close();
+
+        # 6 量測：網址加 ?fps 才顯示每格時間，平常不建立任何元素
+        c = b.new_context(viewport={'width': 390, 'height': 780}); pg = c.new_page(); pg.goto(url + '?fps'); text = ''
+        for _ in range(80):
+            text = pg.evaluate("(document.getElementById('fps')||{}).textContent||''")
+            if text: break
+            pg.wait_for_timeout(100)
+        ok('加 ?fps 顯示量測', re.search(r'中位數 [\d.]+ ms\n95% [\d.]+ ms\n解析度 \S+\n畫面 390×780', text), repr(text))
+        pg.goto(url); pg.wait_for_timeout(1500)
+        ok('不加 ?fps 沒有量測', pg.evaluate("document.getElementById('fps')") is None); c.close(); b.close()
     print('ALL PASS' if not bad else f'{len(bad)} FAILED: {bad}'); sys.exit(bool(bad))
 
 
