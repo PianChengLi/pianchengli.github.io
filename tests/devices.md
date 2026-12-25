@@ -7,7 +7,11 @@
 | --- | --- | --- | --- | --- | --- |
 | iPhone・Instagram 內建 |  |  |  |  |  |
 | iPhone・Threads 內建 |  |  |  |  |  |
-| iPhone・Safari |  |  |  |  |  |
+| iPhone・Safari | 20 / 36 ms，未過（倍率 2，螢幕錄影中，滑一圈） | 正常（全程高度固定 796） |  |  |  |
 | Android・Instagram 內建 | 未測 | 未測 | 未測 | 未測 | 未測 |
 | Android・Chrome | 未測 | 未測 | 未測 | 未測 | 未測 |
 | LINE 聊天室點開 |  |  |  |  |  |
+
+## 調整紀錄
+
+1. 解析度倍率上限 2 → 1.5（`site/fx.js`）。原因：Safari 換頁時約四成的格數重複，靜止時正常。調整後待重測。

@@ -54,6 +54,6 @@ const pump=()=>{let q;while((q=Q.shift())&&T[q[1]]!==q[0]);if(!q)return;gl.activ
 const set=i=>{const a=T[i];return a&&a.ok?a.t:[blank[i],none,none,none,none]};
 const keep=(k,n)=>{const w=[k,n,mod(n+1),mod(k-1)];w.forEach(get);T.forEach((a,i)=>{if(a&&a!=='wait'&&!w.includes(i)){a.t.forEach(x=>x&&gl.deleteTexture(x));T[i]=null}})};
 const c3=(l,h)=>gl.uniform3fv(l,rgb(h).map(x=>x/255));
-const me={dpr:2,onload(){},pending:()=>Q.length,ready:i=>!!(T[i]&&T[i].ok),
+const me={dpr:1.5,onload(){},pending:()=>Q.length,ready:i=>!!(T[i]&&T[i].ok),
 paper(k,n,p,t,W,H,mask,tl,wy){keep(k,n);pump();const d=Math.min(devicePixelRatio||1,me.dpr),w=Math.round(W*d),h=Math.round(H*d),u=PA.u;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);gl.useProgram(PA.P);gl.uniform2f(u.rs,W,H);gl.uniform2f(u.tl,tl[0],tl[1]);gl.uniform1f(u.p,p);gl.uniform1f(u.t,t%900);gl.uniform1f(u.wy,wy);
 [...set(k),...set(n),mt].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x)});if(mask)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,mask);c3(u.iA,S[k].c[1]);c3(u.iB,S[n].c[1]);[[k,'A'],[n,'B']].forEach(([i,x])=>{const g=S[i].g;gl.uniform3f(u['g'+x],.5+g[0]/6.333,.5+g[1]/9.5,g[2]);c3(u['c'+x],g[3])});gl.drawArrays(gl.TRIANGLES,0,3)}};return me};
