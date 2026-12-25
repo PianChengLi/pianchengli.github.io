@@ -126,7 +126,18 @@ def main():
             pg.wait_for_timeout(100)
         ok('加 ?fps 顯示量測', re.search(r'中位數 [\d.]+ ms\n95% [\d.]+ ms\n解析度 \S+\n畫面 390×780', text), repr(text))
         pg.goto(url); pg.wait_for_timeout(1500)
-        ok('不加 ?fps 沒有量測', pg.evaluate("document.getElementById('fps')") is None); c.close(); b.close()
+        ok('不加 ?fps 沒有量測', pg.evaluate("document.getElementById('fps')") is None); c.close()
+
+        # 7 減少動態效果：Play motion 按鈕不碰到箭頭、夠高好按，按下後恢復動畫
+        for w, h in [*SIZES.values(), (360, 740)]:
+            c = b.new_context(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg = c.new_page(); pg.goto(url); pg.wait_for_timeout(1200)
+            r = pg.evaluate("(()=>{const s=mv.querySelector('span'),a=(s||mv).getBoundingClientRect(),n=nx.getBoundingClientRect();return{paper:!!s&&getComputedStyle(s).boxShadow!='none',left:a.left,gap:n.left-a.right,tap:mv.offsetHeight,text:mv.textContent.trim()}})()")
+            ok(f'{w}px Play motion 樣式與間距', r['paper'] and r['text'] == 'Play motion' and r['left'] >= 0 and r['gap'] >= 8 and r['tap'] >= 44, r)
+            if w == 360:
+                pg.click('#mv'); pg.wait_for_timeout(2500)
+                ok('按 Play motion 後恢復動畫', pg.evaluate('mv.hidden') and name(pg) == 'Instagram', name(pg))
+            c.close()
+        b.close()
     print('ALL PASS' if not bad else f'{len(bad)} FAILED: {bad}'); sys.exit(bool(bad))
 
 
