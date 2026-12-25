@@ -6,7 +6,7 @@ on:
   # GitHub 預設會把整個儲存庫上線，蓋掉名片；它一完成就再部署一次蓋回來
   # Settings → Pages → Source 改成 GitHub Actions 之後，這段不會再觸發，可以刪掉
   workflow_run:
-    workflows: [pages build and deployment]
+    workflows: [pages-build-deployment]
     types: [completed]
 permissions:
   contents: read
