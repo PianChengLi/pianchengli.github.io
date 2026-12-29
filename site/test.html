@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>動畫長度測試</title>
+<style>
+@font-face{font-family:SerifD;src:url(serif.woff2) format("woff2");font-weight:200 900}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px 24px;background:#e6dfd0;color:#25211c;font:18px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;text-align:center}
+h1{margin:0;font-size:24px;line-height:1.4}p{margin:0}small{color:#5d5549;font-size:15px}
+button{display:block;width:100%;min-height:60px;margin:0 0 12px;border:0;border-radius:30px;background:#aa533b;color:#fbf3e6;font-family:inherit;font-size:20px;font-weight:600;line-height:1.3;box-shadow:4px 7px 14px rgba(20,14,8,.25)}
+button.b{background:#f8f2e6;color:#25211c}table{width:100%;border-collapse:collapse;background:#f8f2e6;border-radius:8px}td,th{padding:9px 6px;border-top:1px solid rgba(37,33,28,.14);font-size:17px}
+#fx{position:fixed;inset:0;display:none;place-items:center;background:#aa533b;overflow:hidden}#fx.on{display:grid}
+#fx i{position:absolute;width:26vmin;height:26vmin;border-radius:50%;border:5vmin solid #d98a63;animation:z var(--d) cubic-bezier(.5,-.25,.7,1) both}#fx i:nth-child(2){width:50vmin;height:50vmin;border-color:#c26a48}#fx i:nth-child(3){width:78vmin;height:78vmin;border-color:#b45c3e}
+#fx b{position:relative;font:600 26px SerifD,Georgia,serif;color:#fbf3e6;animation:n var(--d) both}
+@keyframes z{0%{transform:scale(1)}18%{transform:scale(.86)}100%{transform:scale(7)}}@keyframes n{0%,45%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<div id="fx" aria-hidden="true"><i></i><i></i><i></i><b>@cheng__71</b></div>
+<script>
+// 量測：點下去之後，動畫最長能放多久，iPhone 仍會打開 App。量完就刪除這一頁
+const URL_='https://www.instagram.com/cheng__71/',KEY='jump1',M={A:'同一頁跳轉',B:'新分頁跳轉'},UP=[500,700,900,1100],m=document.getElementById('m'),fx=document.getElementById('fx'),ua=navigator.userAgent;
+const env=/Barcelona/.test(ua)?'Threads':/Instagram/.test(ua)?'Instagram':/\bLine\//.test(ua)?'LINE':/FBAN|FBAV/.test(ua)?'Facebook':/CriOS|Chrome/.test(ua)?'Chrome':'Safari',ios=(ua.match(/OS (\d+[_\d]*) like/)||[])[1];
+let s;try{s=JSON.parse(localStorage[KEY])}catch{s={r:[],wait:null}}
+const save=()=>{try{localStorage[KEY]=JSON.stringify(s)}catch{}};
+// 每種跳法從 0.5 秒開始，成功就加長，失敗就停；0.5 秒就失敗時再試 0.3 秒
+function next(){for(const k in M){const r=s.r.filter(x=>x.k===k);if(!r.length)return{k,d:500};const l=r[r.length-1];if(l.v==='App'&&l.d>=500&&l.d<1100)return{k,d:UP[UP.indexOf(l.d)+1]};if(l.v!=='App'&&l.d===500)return{k,d:300}}return null}
+function go(t){s.wait=t;save();fx.style.setProperty('--d',t.d+'ms');fx.className='on';
+setTimeout(()=>{if(t.k==='A')location.href=URL_;else{const a=document.createElement('a');a.href=URL_;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}},t.d);
+setTimeout(draw,t.d+1500)}
+function draw(){fx.className='';const t=next();
+if(s.wait){m.innerHTML='<h1>剛剛打開的是什麼？</h1><p><small>動畫 '+s.wait.d/1000+' 秒</small></p><br><button data-v="App">Instagram App</button><button class="b" data-v="網頁">網頁版</button><button class="b" data-v="沒反應">沒有反應</button>';
+m.querySelectorAll('button').forEach(b=>b.onclick=()=>{s.r.push({...s.wait,v:b.dataset.v});s.wait=null;save();draw()});return}
+if(t){m.innerHTML='<h1>第 '+(s.r.length+1)+' 次測試</h1><p>按下按鈕，看它打開的是 Instagram App 還是網頁，<b>然後回到這一頁</b>。</p><p><small>大約 4 到 8 次就結束</small></p><br><button id="g">開始（動畫 '+t.d/1000+' 秒）</button>';document.getElementById('g').onclick=()=>go(t);return}
+const best=k=>Math.max(0,...s.r.filter(x=>x.k===k&&x.v==='App').map(x=>x.d))/1000;
+m.innerHTML='<h1>測完了，請截圖這一頁</h1><p><small>'+env+'　iOS '+(ios||'?').replace(/_/g,'.')+'</small></p><br><table><tr><th>跳法</th><th>動畫</th><th>打開</th></tr>'+s.r.map(x=>'<tr><td>'+M[x.k]+'</td><td>'+x.d/1000+' 秒</td><td>'+x.v+'</td></tr>').join('')+'</table><br><p>最長可用：同一頁 <b>'+best('A')+'</b> 秒、新分頁 <b>'+best('B')+'</b> 秒</p><br><button class="b" id="x">重新測試</button>';
+document.getElementById('x').onclick=()=>{s={r:[],wait:null};save();draw()}}
+addEventListener('pageshow',e=>{if(e.persisted)draw()});draw();
+</script>
+</body>
+</html>
