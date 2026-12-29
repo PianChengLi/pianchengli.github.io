@@ -77,7 +77,7 @@ def main():
             ok('清單順序與連結', pg.evaluate("[...document.querySelectorAll('#all a')].map(x=>[x.firstChild.nextSibling.textContent,x.href])") == [list(x) for x in LINKS.items()])
             for r in (1, 2):
                 for i, (n, u) in enumerate(LINKS.items()):
-                    k = len(log['nav']); t = time.time(); row(pg, i).click(); pg.wait_for_timeout(350)
+                    k = len(log['nav']); row(pg, i).click(); t = pg.evaluate('(performance.timeOrigin+__c[__c.length-1])/1000'); pg.wait_for_timeout(350)  # 從網頁收到點擊算起
                     play = pg.evaluate("all.inert&&getComputedStyle(all).visibility=='hidden'"); until(pg, lambda: len(log['nav']) > k)
                     nav = log['nav'][k:]; d = nav[0][1] - t if nav else 0
                     ok(f'第 {r} 輪 {n} 播完動畫才跳到正確網址', play and [x[0] for x in nav] == [u] and 1.5 <= d < 3, (play, nav, round(d, 2)))
