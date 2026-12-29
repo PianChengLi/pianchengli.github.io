@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>樣品｜李駢成</title>
+<meta name="theme-color" content="#e2d8c4">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="name.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 【樣品】一頁列出全部平台，點下去播 0.8 秒動畫再打開 App。目前只有 Instagram 有動畫 */
+@font-face{font-family:SerifD;src:url(serif.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:NameTC;src:url(name.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--bg:#e2d8c4;--ink:#25211c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang TC","Noto Sans TC",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:44px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+h1{position:fixed;left:0;right:0;margin:0;text-align:center;font:700 80px/1 NameTC,"Noto Serif TC","Songti TC",serif;color:transparent;pointer-events:none}.flat h1{color:inherit}
+#ui{position:fixed;inset:0;pointer-events:none}
+#sb{position:absolute;left:0;right:0;margin:0;text-align:center;font:500 19px/1.3 SerifD,Georgia,serif;letter-spacing:.04em}
+#all{position:absolute;left:20px;right:20px;max-width:380px;margin:0 auto;padding:4px 18px;background:#f8f2e6;border-radius:6px;box-shadow:5px 9px 20px rgba(40,28,14,.24),1px 1px 2px rgba(40,28,14,.22)}
+#all a{pointer-events:auto;display:grid;grid-template-columns:18px 1fr auto 18px;gap:12px;align-items:center;height:var(--row);color:inherit;text-decoration:none;font:600 19px/1 SerifD,Georgia,serif;transition:transform .12s cubic-bezier(.3,1.6,.6,1)}
+#all a+a{border-top:1px solid rgba(37,33,28,.16)}#all i{height:4px;border-radius:2px;background:var(--t)}#all span{font-weight:400;font-size:16px;letter-spacing:.03em;color:#5d5549}#all svg{width:16px;height:16px}
+#all a:active,#all a.hit{transform:scale(.955)}
+@media(max-width:350px){#all{padding:4px 14px}#all a{font-size:17px;gap:9px}#all span{font-size:14.5px}}
+a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* 紙圈落在封面和清單上的影子 */
+#sh{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;display:none;box-shadow:14px 22px 34px rgba(50,22,10,.42),4px 6px 10px rgba(50,22,10,.3)}
+/* App 沒打開時，留在這一頁，可以再按一次或回到清單 */
+#again{position:fixed;left:0;right:0;bottom:15%;display:none;flex-direction:column;align-items:center;gap:10px;color:#7a321f}
+#again.on{display:flex;animation:up .3s cubic-bezier(.3,1.5,.6,1) both}@keyframes up{from{opacity:0;transform:translateY(18px)}}
+#again a{display:inline-flex;align-items:center;gap:14px;height:54px;padding:0 7px 0 24px;border-radius:27px;background:#a34a30;color:#fbf3e6;font:600 20px/1 SerifD,Georgia,serif;letter-spacing:.02em;text-decoration:none;box-shadow:4px 7px 14px rgba(20,14,8,.3),1px 1px 2px rgba(20,14,8,.25)}
+#again b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fbf3e6;color:#a34a30}#again button{padding:0 16px;font-size:16px}
+#mv{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:max(6px,env(safe-area-inset-bottom))}#mv[hidden]{display:none}
+#mv span{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px 0 4px;border-radius:17px;background:var(--ink);color:var(--bg);font:600 14.5px/1 SerifD,Georgia,serif;letter-spacing:.02em;box-shadow:3px 5px 10px rgba(20,14,8,.28),1px 1px 2px rgba(20,14,8,.25)}
+#mv b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--bg);color:var(--ink)}#mv svg{width:12px;height:12px}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="ui"><h1 id="nm">李駢成</h1><p id="sb">NKUST CCE</p><nav id="all" aria-label="Social media"></nav></div>
+<div id="sh" aria-hidden="true"></div>
+<div id="again"><a id="re"></a><button id="bk">All links</button></div>
+<button id="mv" hidden><span><b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.9.9 0 0 0 1.4.75l10-6.8a.9.9 0 0 0 0-1.5l-10-6.8A.9.9 0 0 0 8 5.2z"/></svg></b>Play motion</span></button>
+<script src="nextfx.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),SEC=.8; // 動畫長度：iPhone 實測 1.1 秒內都能開 App，留餘裕用 0.8 秒
+const S=[{a:6,c:['#e2d8c4','#25211c'],g:[1.7,2.95,.3,'#ffe0b0']},
+{a:1,n:'Instagram',s:'@cheng__71',u:'https://www.instagram.com/cheng__71/',t:'#b4502f',c:['#aa533b','#fbf3e6'],g:[1.05,2.42,1.0,'#ffd793'],ink:'#7f3320',fly:1},
+{a:3,n:'LINE',s:'Add friend',u:'https://line.me/ti/p/IiLP6eFXLE',t:'#7d946c',c:['#566b50','#faf5e8'],g:[.9,3.0,.5,'#f3ffc9']},
+{a:4,n:'GitHub',s:'PianChengLi',u:'https://github.com/PianChengLi',t:'#2b2723',c:['#2f2d2a','#f3ecde'],g:[-.3,2.6,.62,'#d3f0a8']},
+{a:2,n:'Threads',s:'@cheng__71',u:'https://www.threads.com/@cheng__71',t:'#b98a4e',c:['#e6e1d5','#1f1d1b'],g:[1.5,3.2,.22,'#fff0cf']},
+{a:5,n:'Facebook',s:'li.pian.cheng',u:'https://www.facebook.com/li.pian.cheng',t:'#5f82a6',c:['#557390','#fbf5ea'],g:[1.55,4.7,.7,'#ffe0b0']}];
+const AR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+$('all').innerHTML=S.slice(1).map((s,i)=>`<a href="${s.u}" data-k="${i+1}" style="--t:${s.t}"><i></i>${s.n}<span>${s.s}</span>${AR}</a>`).join('');
+// 手機開了「減少動態效果」時不播動畫，按 Play motion 才播；選過就記住，返回時不用再按
+let still=matchMedia('(prefers-reduced-motion:reduce)').matches;try{if(sessionStorage.motion)still=false}catch{}
+$('mv').hidden=!still;$('mv').onclick=()=>{still=false;$('mv').hidden=true;try{sessionStorage.motion=1}catch{}size()};
+
+const cl=x=>Math.min(1,Math.max(0,x)),mix=(a,b,t)=>a+(b-a)*t,st=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const back=(x,o=1.9)=>{x=cl(x)-1;return 1+(o+1)*x*x*x+o*x*x}; // 彈出來會先超過再縮回
+let W=1,H=1,fx=null,Y=0,Z=80,dirty=true,fly=null,mkey='';
+const tilt=[0,0],tg=[0,0],pt=e=>{tg[0]=e.clientX/innerWidth*2-1;tg[1]=e.clientY/innerHeight*2-1};
+addEventListener('pointermove',pt);addEventListener('touchmove',e=>pt(e.touches[0]),{passive:true});addEventListener('touchend',()=>{tg[0]=tg[1]=0});
+
+// 版面：清單靠下，名字放在紙線和清單中間
+function size(){W=innerWidth;H=innerHeight;const row=Math.min(52,Math.max(44,H*.061)),L=row*5+8,bot=still?58:Math.max(30,H*.075),top=H-bot-L;
+Z=Math.min(104,Math.max(58,H*.122),(W-40)/3.05);document.documentElement.style.setProperty('--row',row+'px');$('all').style.top=top+'px';
+const sy=top-20-25;$('sb').style.top=sy+'px';Y=sy-10-Z*.5;$('nm').style.top=Y-Z*.5+'px';$('nm').style.fontSize=Z+'px';mkey='';dirty=true}
+
+// 文字遮罩：紅色是封面的名字，綠色是動畫最後的帳號
+const mc=document.createElement('canvas'),mx=mc.getContext('2d');
+function mask(f){const d=Math.min(devicePixelRatio||1,fx.dpr),k=f?S[f.k]:null,a=f?cl((f.t-.51)/.27):0,key=[W,H,d,Z,Y,f&&f.k,a].join();if(key===mkey)return null;mkey=key;
+const w=Math.round(W*d),h=Math.round(H*d);if(mc.width!==w||mc.height!==h){mc.width=w;mc.height=h}mx.setTransform(1,0,0,1,0,0);mx.globalCompositeOperation='source-over';mx.fillStyle='#000';mx.fillRect(0,0,w,h);mx.globalCompositeOperation='lighter';mx.textAlign='center';mx.textBaseline='alphabetic';
+if(!f||f.t<.6){mx.setTransform(d,0,0,d,W/2*d,Y*d);mx.font=`700 ${Z}px NameTC,"Noto Serif TC","Songti TC",serif`;mx.fillStyle='#f00';mx.fillText('李駢成',0,Z*.38)}
+if(k&&a>0){mx.textAlign='left';mx.font='620 100px SerifD,Georgia,serif';const ch=[...k.s],X=[];let x=0;for(const c of ch){const m=mx.measureText(c).width;X.push([c,x,m]);x+=m}const z=Math.min(W*.66,300)/x;
+X.forEach(([c,x0,m],i)=>{const q=cl((a-i/ch.length*.42)/.58);if(q<=0)return;const e=z*Math.max(.01,back(q,2.6));mx.setTransform(d*e,0,0,d*e,d*(W/2+(x0+m/2-x/2)*z),d*(H*.5+(1-back(q))*26));mx.fillStyle=`rgb(0,${Math.round(st(0,.35,q)*255)},0)`;mx.fillText(c,-m/2,33)})}
+return mc}
+
+// 時間軸（秒）：0.04 紙圈從手指的位置彈出，0.2 開始往前衝，0.51 帳號逐字彈出，0.8 打開 App
+function pose(f){const t=f.t,D=Math.hypot(W,H)*.62,m=st(.06,.42,t),ct=[mix(f.x,W/2,m),mix(f.y,H/2,m)],x=cl((t-.15)/(SEC-.15)),c=1.93*(x*.62+.38*x*x*(3-2*x))+Math.max(0,t-SEC)*.012;
+const pop=i=>Math.max(0,back((t-.035-i*.03)/.24,2.8)),G=i=>1/Math.max(.02,1+i*.21-c),b=Math.min(W,500)*.30,j=.16*Math.exp(-t*7)*Math.cos(t*30);
+const r=[0,1,2,3].map(i=>Math.min(D*4,b*[1,.82,.65,.48][i]*pop(i)*G(i)+.01));
+return{ct,sq:[1+j,1-j],ro:t<.035?-1:Math.min(D*5,b*1.3*pop(0)*G(0)),r,zA:1+.55*st(.1,.45,t),sB:1.5/Math.max(.05,2.5-c),eB:.34*st(.4,.84,t),fl:st(.3,.5,t)*(1-st(.66,.86,t)),gw:.92*st(.46,.7,t)}}
+function frame(now){const f=fly,P=f?pose(f):{ct:[0,0],sq:[1,1],ro:-1,r:[0,0,0,0],zA:1,sB:1,eB:0,fl:0,gw:0};
+fx.draw({W,H,t:now,n:f?f.k:1,ink:f?S[f.k].ink:'#7f3320',tl:[tilt[0]*.8+Math.sin(now*.42)*.4,-tilt[1]*.6+Math.cos(now*.31)*.35],mask:mask(f),...P});
+const u=$('ui').style,s=$('sh').style;if(!f||P.ro<0){u.transform=u.maskImage=u.webkitMaskImage='';u.visibility=s.display='';return}
+// 清單是網頁文字，在紙圈的範圍內挖掉，看起來就像被紙圈蓋住
+const[x,y]=P.ct,over=P.ro>Math.hypot(W,H),rx=P.ro*P.sq[0],ry=P.ro*P.sq[1],z=P.zA;u.visibility=over?'hidden':'';u.transformOrigin=x+'px '+y+'px';u.transform=`scale(${P.zA})`;u.maskImage=u.webkitMaskImage=`radial-gradient(${rx/z+1.2}px ${ry/z+1.2}px at ${x}px ${y}px,transparent calc(100% - .6px),#000 100%)`;
+s.display=over?'none':'block';s.width=rx*2+'px';s.height=ry*2+'px';s.transform=`translate(${x-rx}px,${y-ry}px)`}
+
+function reset(){fly=null;mkey='';dirty=true;$('again').className='';document.querySelectorAll('.hit').forEach(a=>a.classList.remove('hit'));$('all').inert=false}
+function launch(a,x,y){const k=+a.dataset.k;a.classList.add('hit');$('all').inert=true;fly={k,x,y,t:0,t0:performance.now(),gone:false};
+$('re').href=S[k].u;$('re').innerHTML=`Open ${S[k].n}<b>${AR}</b>`;const me=fly;
+setTimeout(()=>{if(fly!==me)return;me.gone=true;location.href=S[k].u;setTimeout(()=>{if(fly===me&&!document.hidden)$('again').className='on'},1600)},SEC*1000)}
+$('all').onclick=e=>{const a=e.target.closest('a');if(!a||still||!fx||!S[+a.dataset.k].fly||fly||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();const b=a.getBoundingClientRect();launch(a,e.detail?e.clientX:b.left+b.width/2,e.detail?e.clientY:b.top+b.height/2)};
+$('bk').onclick=reset;
+// 從 App 或網頁回來時，回到清單，可以接著加下一個
+addEventListener('pageshow',e=>{if(e.persisted)reset()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fly&&fly.gone)reset()});
+
+const boot=()=>{try{fx=FX($('fx'),S);fx.onload=()=>{dirty=true;if(fx.ready(0))S.forEach((s,i)=>s.fly&&fx.load(i))};fx.load(0);document.body.className=''}catch(e){console.warn(e);fx=null;document.body.className='flat'}mkey='';dirty=true};
+boot();size();addEventListener('resize',size);
+$('fx').addEventListener('webglcontextlost',e=>{e.preventDefault();fx=null;document.body.className='flat';$('fx').style.display='none'});$('fx').addEventListener('webglcontextrestored',()=>{$('fx').style.display='';boot()});
+if(document.fonts)Promise.all([document.fonts.load('620 80px SerifD','@cheng__71'),document.fonts.load('700 80px NameTC','李駢成')]).catch(()=>{}).then(()=>{mkey='';dirty=true});
+let last=0,slow=0;
+// 測試用：畫出動畫第 t 秒的畫面
+self.__at=(t,k=1,x=W/2,y=0)=>{self.__stop=1;fly=t<0?null:{k,x,y:y||$('all').getBoundingClientRect().top+28,t};for(let i=0;i<14;i++)frame(3);return fx.ready(0)&&fx.ready(k)};
+function loop(ms){if(self.__stop)return;requestAnimationFrame(loop);if(document.hidden||!fx)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;for(const i of[0,1])tilt[i]+=(tg[i]-tilt[i])*(1-Math.exp(-dt*4));
+if(still&&!dirty&&!fx.pending())return;dirty=false;if(fly)fly.t=(performance.now()-fly.t0)/1000;frame(still?0:ms/1000);
+slow=dt>.027?slow+1:Math.max(0,slow-1);if(slow>45&&fx.dpr>1){fx.dpr-=.25;slow=0;mkey=''}}
+requestAnimationFrame(loop)
+}
+</script>
+</body>
+</html>
