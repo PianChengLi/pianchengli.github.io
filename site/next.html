@@ -9,7 +9,7 @@
 <link rel="icon" href="icon.png">
 <link rel="preload" href="name.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* 【樣品】一頁列出全部平台，點下去播 0.8 秒動畫再打開 App。目前只有 Instagram 有動畫 */
+/* 【樣品】一頁列出全部平台，點下去播完 1.5 秒動畫再打開 App。目前只有 Instagram 有動畫 */
 @font-face{font-family:SerifD;src:url(serif.woff2) format("woff2");font-weight:200 900;font-display:swap}
 @font-face{font-family:NameTC;src:url(name.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{color-scheme:light;--bg:#e2d8c4;--ink:#25211c}
@@ -48,11 +48,11 @@ a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offs
 <script>
 {
 const $=i=>document.getElementById(i);
-// 動畫全長 1.5 秒，但第 0.88 秒就送出跳轉：Safari 只承認點擊後 1 秒內的跳轉是使用者點的，
-// 超過就可能變成開網頁（WebKit 的 maximumIntervalForUserGestureForwarding）。App 出現前，動畫會繼續播
-const GO=880;
+// 動畫完整播完（1.55 秒）才跳轉。Safari 只把點擊後 1 秒內的計時器當成使用者操作，超過就會變成開網頁；
+// 等待 fetch 則可保留到 10 秒，所以後半段用很小的 HEAD 請求接力，iPhone 才會打開 App（已用 WebKit 實測）
+const GO=1550,hold=(t0,go)=>{const step=()=>performance.now()-t0>=GO?go():fetch('name.woff2',{method:'HEAD',cache:'no-store'}).then(step,step);setTimeout(step,700)};
 // 實際秒數 → 分鏡秒數（分鏡以 0.8 秒編排）：彈出來俐落，穿過紙圈放慢，最後慢慢停住
-const KEY=[[0,0],[.28,.2],[.82,.51],[1.2,.73],[1.5,.8]],warp=x=>{for(let i=1;i<KEY.length;i++){const[a,p]=KEY[i-1],[b,q]=KEY[i];if(x<b)return p+(x-a)/(b-a)*(q-p)}return .8+(x-1.5)*.5};
+const KEY=[[0,0],[.28,.2],[.86,.51],[1.26,.73],[1.55,.8]],warp=x=>{for(let i=1;i<KEY.length;i++){const[a,p]=KEY[i-1],[b,q]=KEY[i];if(x<b)return p+(x-a)/(b-a)*(q-p)}return .8+(x-1.55)*.5};
 const S=[{a:6,c:['#e2d8c4','#25211c'],g:[1.7,2.95,.3,'#ffe0b0']},
 {a:1,n:'Instagram',s:'@cheng__71',u:'https://www.instagram.com/cheng__71/',t:'#b4502f',c:['#aa533b','#fbf3e6'],g:[1.05,2.42,1.0,'#ffd793'],ink:'#7f3320',fly:1},
 {a:3,n:'LINE',s:'Add friend',u:'https://line.me/ti/p/IiLP6eFXLE',t:'#7d946c',c:['#566b50','#faf5e8'],g:[.9,3.0,.5,'#f3ffc9']},
@@ -100,7 +100,9 @@ s.display=over?'none':'block';s.width=rx*2+'px';s.height=ry*2+'px';s.transform=`
 function reset(){fly=null;mkey='';dirty=true;$('again').className='';document.querySelectorAll('.hit').forEach(a=>a.classList.remove('hit'));$('all').inert=false}
 function launch(a,x,y){const k=+a.dataset.k;a.classList.add('hit');$('all').inert=true;fly={k,x,y,t:0,t0:performance.now(),gone:false};
 $('re').href=S[k].u;$('re').innerHTML=`Open ${S[k].n}<b>${AR}</b>`;const me=fly;
-setTimeout(()=>{if(fly!==me)return;me.gone=true;location.href=S[k].u;setTimeout(()=>{if(fly===me&&!document.hidden)$('again').className='on'},1900)},GO)}
+hold(me.t0,()=>{if(fly!==me)return;me.gone=true;location.href=S[k].u});
+// 網路太慢或 App 沒打開時，留下按鈕讓人再按一次
+setTimeout(()=>{if(fly===me&&!document.hidden){me.gone=true;$('again').className='on'}},GO+1600)}
 $('all').onclick=e=>{const a=e.target.closest('a');if(!a||still||!fx||!S[+a.dataset.k].fly||fly||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();const b=a.getBoundingClientRect();launch(a,e.detail?e.clientX:b.left+b.width/2,e.detail?e.clientY:b.top+b.height/2)};
 $('bk').onclick=reset;
 // 從 App 或網頁回來時，回到清單，可以接著加下一個
