@@ -36,18 +36,25 @@ a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offs
 #mv{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:max(6px,env(safe-area-inset-bottom))}#mv[hidden]{display:none}
 #mv span{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px 0 4px;border-radius:17px;background:var(--ink);color:var(--bg);font:600 14.5px/1 SerifD,Georgia,serif;letter-spacing:.02em;box-shadow:3px 5px 10px rgba(20,14,8,.28),1px 1px 2px rgba(20,14,8,.25)}
 #mv b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--bg);color:var(--ink)}#mv svg{width:12px;height:12px}
+/* 【樣品】選動畫長度，正式版會拿掉 */
+#sp{position:absolute;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:4px;font-size:15px}#sp[hidden]{display:none}
+#sp button{pointer-events:auto;padding:0 4px}#sp button span{display:block;padding:5px 13px;border-radius:16px;border:1px solid rgba(37,33,28,.45);background:rgba(248,242,230,.75)}#sp button[aria-pressed=true] span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
-<div id="ui"><h1 id="nm">李駢成</h1><p id="sb">NKUST CCE</p><nav id="all" aria-label="Social media"></nav></div>
+<div id="ui"><h1 id="nm">李駢成</h1><p id="sb">NKUST CCE</p><nav id="all" aria-label="Social media"></nav><div id="sp" role="group" aria-label="動畫長度">動畫<button data-s="1.1"><span>1.1 秒</span></button><button data-s="1.5"><span>1.5 秒</span></button><button data-s="2"><span>2 秒</span></button></div></div>
 <div id="sh" aria-hidden="true"></div>
 <div id="again"><a id="re"></a><button id="bk">All links</button></div>
 <button id="mv" hidden><span><b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.9.9 0 0 0 1.4.75l10-6.8a.9.9 0 0 0 0-1.5l-10-6.8A.9.9 0 0 0 8 5.2z"/></svg></b>Play motion</span></button>
 <script src="nextfx.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),SEC=.8; // 動畫長度：iPhone 實測 1.1 秒內都能開 App，留餘裕用 0.8 秒
+const $=i=>document.getElementById(i),SEC=.8; // 動畫的分鏡以 0.8 秒編排，實際播放長度是 LEN，由 warp 換算
+// 【樣品】三種長度讓使用者比較，同時確認還打得開 App（iPhone 實測過的上限是 1.1 秒）
+let LEN=1.5;try{LEN=+sessionStorage.len||1.5}catch{}
+// 放慢時，紙圈彈出（前 0.2 秒）只放慢一半，其餘時間留給穿過紙圈和看到帳號
+const warp=x=>{const a=.2,b=a*(1+(LEN/SEC-1)*.5);return x<b?x/b*a:x<LEN?a+(x-b)/(LEN-b)*(SEC-a):SEC+(x-LEN)}
 const S=[{a:6,c:['#e2d8c4','#25211c'],g:[1.7,2.95,.3,'#ffe0b0']},
 {a:1,n:'Instagram',s:'@cheng__71',u:'https://www.instagram.com/cheng__71/',t:'#b4502f',c:['#aa533b','#fbf3e6'],g:[1.05,2.42,1.0,'#ffd793'],ink:'#7f3320',fly:1},
 {a:3,n:'LINE',s:'Add friend',u:'https://line.me/ti/p/IiLP6eFXLE',t:'#7d946c',c:['#566b50','#faf5e8'],g:[.9,3.0,.5,'#f3ffc9']},
@@ -58,7 +65,7 @@ const AR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="cu
 $('all').innerHTML=S.slice(1).map((s,i)=>`<a href="${s.u}" data-k="${i+1}" style="--t:${s.t}"><i></i>${s.n}<span>${s.s}</span>${AR}</a>`).join('');
 // 手機開了「減少動態效果」時不播動畫，按 Play motion 才播；選過就記住，返回時不用再按
 let still=matchMedia('(prefers-reduced-motion:reduce)').matches;try{if(sessionStorage.motion)still=false}catch{}
-$('mv').hidden=!still;$('mv').onclick=()=>{still=false;$('mv').hidden=true;try{sessionStorage.motion=1}catch{}size()};
+$('mv').hidden=!still;$('sp').hidden=still;$('mv').onclick=()=>{still=false;$('mv').hidden=true;$('sp').hidden=false;try{sessionStorage.motion=1}catch{}size()};
 
 const cl=x=>Math.min(1,Math.max(0,x)),mix=(a,b,t)=>a+(b-a)*t,st=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 const back=(x,o=1.9)=>{x=cl(x)-1;return 1+(o+1)*x*x*x+o*x*x}; // 彈出來會先超過再縮回
@@ -67,7 +74,7 @@ const tilt=[0,0],tg=[0,0],pt=e=>{tg[0]=e.clientX/innerWidth*2-1;tg[1]=e.clientY/
 addEventListener('pointermove',pt);addEventListener('touchmove',e=>pt(e.touches[0]),{passive:true});addEventListener('touchend',()=>{tg[0]=tg[1]=0});
 
 // 版面：清單靠下，名字放在紙線和清單中間
-function size(){W=innerWidth;H=innerHeight;const row=Math.min(52,Math.max(44,H*.061)),L=row*5+8,bot=still?58:Math.max(30,H*.075),top=H-bot-L;
+function size(){W=innerWidth;H=innerHeight;const row=Math.min(52,Math.max(44,H*.061)),L=row*5+8,bot=Math.max(60,H*.075),top=H-bot-L;
 Z=Math.min(104,Math.max(58,H*.122),(W-40)/3.05);document.documentElement.style.setProperty('--row',row+'px');$('all').style.top=top+'px';
 const sy=top-20-25;$('sb').style.top=sy+'px';Y=sy-10-Z*.5;$('nm').style.top=Y-Z*.5+'px';$('nm').style.fontSize=Z+'px';mkey='';dirty=true}
 
@@ -95,9 +102,11 @@ s.display=over?'none':'block';s.width=rx*2+'px';s.height=ry*2+'px';s.transform=`
 function reset(){fly=null;mkey='';dirty=true;$('again').className='';document.querySelectorAll('.hit').forEach(a=>a.classList.remove('hit'));$('all').inert=false}
 function launch(a,x,y){const k=+a.dataset.k;a.classList.add('hit');$('all').inert=true;fly={k,x,y,t:0,t0:performance.now(),gone:false};
 $('re').href=S[k].u;$('re').innerHTML=`Open ${S[k].n}<b>${AR}</b>`;const me=fly;
-setTimeout(()=>{if(fly!==me)return;me.gone=true;location.href=S[k].u;setTimeout(()=>{if(fly===me&&!document.hidden)$('again').className='on'},1600)},SEC*1000)}
+setTimeout(()=>{if(fly!==me)return;me.gone=true;location.href=S[k].u;setTimeout(()=>{if(fly===me&&!document.hidden)$('again').className='on'},1600)},LEN*1000)}
 $('all').onclick=e=>{const a=e.target.closest('a');if(!a||still||!fx||!S[+a.dataset.k].fly||fly||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();const b=a.getBoundingClientRect();launch(a,e.detail?e.clientX:b.left+b.width/2,e.detail?e.clientY:b.top+b.height/2)};
 $('bk').onclick=reset;
+const pick=()=>$('sp').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===LEN));pick();
+$('sp').onclick=e=>{const b=e.target.closest('button');if(!b||fly)return;LEN=+b.dataset.s;try{sessionStorage.len=LEN}catch{}pick()};
 // 從 App 或網頁回來時，回到清單，可以接著加下一個
 addEventListener('pageshow',e=>{if(e.persisted)reset()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fly&&fly.gone)reset()});
 
@@ -109,7 +118,7 @@ let last=0,slow=0;
 // 測試用：畫出動畫第 t 秒的畫面
 self.__at=(t,k=1,x=W/2,y=0)=>{self.__stop=1;fly=t<0?null:{k,x,y:y||$('all').getBoundingClientRect().top+28,t};for(let i=0;i<14;i++)frame(3);return fx.ready(0)&&fx.ready(k)};
 function loop(ms){if(self.__stop)return;requestAnimationFrame(loop);if(document.hidden||!fx)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;for(const i of[0,1])tilt[i]+=(tg[i]-tilt[i])*(1-Math.exp(-dt*4));
-if(still&&!dirty&&!fx.pending())return;dirty=false;if(fly)fly.t=(performance.now()-fly.t0)/1000;frame(still?0:ms/1000);
+if(still&&!dirty&&!fx.pending())return;dirty=false;if(fly)fly.t=warp((performance.now()-fly.t0)/1000);frame(still?0:ms/1000);
 slow=dt>.027?slow+1:Math.max(0,slow-1);if(slow>45&&fx.dpr>1){fx.dpr-=.25;slow=0;mkey=''}}
 requestAnimationFrame(loop)
 }
