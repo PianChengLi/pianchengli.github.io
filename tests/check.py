@@ -103,6 +103,11 @@ def main():
                 got = pg.evaluate("[...document.querySelectorAll('#all a')].map(x=>x.href)"); pic = pg.evaluate("!!self.__at&&__at(-1)")
                 ok(f'/{tail} 也是名片', got == list(LINKS.values()) and pic and not miss, (got, pic, miss)); c.close()
 
+            # 貼連結時的預覽圖：檔案抓得到，尺寸和標示的一樣
+            pg, log = page(wait=300)
+            r = pg.evaluate("(async()=>{const m=p=>document.querySelector(`meta[property='og:${p}']`).content,i=new Image();i.src=new URL(m('image')).pathname;await i.decode().catch(()=>{});return[i.naturalWidth,i.naturalHeight,+m('image:width'),+m('image:height'),m('image')]})()")
+            ok('連結預覽圖', r[:2] == r[2:4] == [1200, 630] and r[4].startswith('https://pianchengli.github.io/'), r); pg.context.close()
+
         # 3 五個動畫都畫得出來，最後停在該平台的顏色
         if '3' in part:
             pg, log = page(); until(pg, lambda: pg.evaluate('__at(-1)'), 20)
