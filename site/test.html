@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>動畫長度測試</title>
+<title>打開 App 測試</title>
 <style>
 @font-face{font-family:SerifD;src:url(serif.woff2) format("woff2");font-weight:200 900}
 *{box-sizing:border-box}body{margin:0;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px 24px;background:#e6dfd0;color:#25211c;font:18px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;text-align:center}
 h1{margin:0;font-size:24px;line-height:1.4}p{margin:0}small{color:#5d5549;font-size:15px}
-button{display:block;width:100%;min-height:60px;margin:0 0 12px;border:0;border-radius:30px;background:#aa533b;color:#fbf3e6;font-family:inherit;font-size:20px;font-weight:600;line-height:1.3;box-shadow:4px 7px 14px rgba(20,14,8,.25)}
-button.b{background:#f8f2e6;color:#25211c}table{width:100%;border-collapse:collapse;background:#f8f2e6;border-radius:8px}td,th{padding:9px 6px;border-top:1px solid rgba(37,33,28,.14);font-size:17px}
+button,#g{display:block;width:100%;min-height:60px;margin:0 0 12px;border:0;border-radius:30px;background:#aa533b;color:#fbf3e6;font-family:inherit;font-size:20px;font-weight:600;line-height:1.3;box-shadow:4px 7px 14px rgba(20,14,8,.25)}
+#g{display:grid;place-items:center;text-decoration:none}button.b{background:#f8f2e6;color:#25211c}table{width:100%;border-collapse:collapse;background:#f8f2e6;border-radius:8px}td,th{padding:9px 6px;border-top:1px solid rgba(37,33,28,.14);font-size:17px}
 #fx{position:fixed;inset:0;display:none;place-items:center;background:#aa533b;overflow:hidden}#fx.on{display:grid}
 #fx i{position:absolute;width:26vmin;height:26vmin;border-radius:50%;border:5vmin solid #d98a63;animation:z var(--d) cubic-bezier(.5,-.25,.7,1) both}#fx i:nth-child(2){width:50vmin;height:50vmin;border-color:#c26a48}#fx i:nth-child(3){width:78vmin;height:78vmin;border-color:#b45c3e}
 #fx b{position:relative;font:600 26px SerifD,Georgia,serif;color:#fbf3e6;animation:n var(--d) both}
@@ -21,23 +21,23 @@ button.b{background:#f8f2e6;color:#25211c}table{width:100%;border-collapse:colla
 <main id="m"></main>
 <div id="fx" aria-hidden="true"><i></i><i></i><i></i><b>@cheng__71</b></div>
 <script>
-// 量測：點下去之後，動畫最長能放多久，iPhone 仍會打開 App。量完就刪除這一頁
-const URL_='https://www.instagram.com/cheng__71/',KEY='jump1',M={A:'同一頁跳轉',B:'新分頁跳轉'},UP=[500,700,900,1100],m=document.getElementById('m'),fx=document.getElementById('fx'),ua=navigator.userAgent;
+// 第二版：在 Instagram 內建瀏覽器裡，比較「直接點」和「播 0.8 秒動畫後才跳」各會打開什麼。量完就刪除這一頁
+const KEY='jump2',m=document.getElementById('m'),fx=document.getElementById('fx'),ua=navigator.userAgent;
 const env=/Barcelona/.test(ua)?'Threads':/Instagram/.test(ua)?'Instagram':/\bLine\//.test(ua)?'LINE':/FBAN|FBAV/.test(ua)?'Facebook':/CriOS|Chrome/.test(ua)?'Chrome':'Safari',ios=(ua.match(/OS (\d+[_\d]*) like/)||[])[1];
-let s;try{s=JSON.parse(localStorage[KEY])}catch{s={r:[],wait:null}}
+const P={ig:['Instagram','https://www.instagram.com/cheng__71/','instagram://user?username=cheng__71'],th:['Threads','https://www.threads.com/@cheng__71','barcelona://user?username=cheng__71'],ln:['LINE','https://line.me/ti/p/IiLP6eFXLE','line://ti/p/IiLP6eFXLE']};
+const W={n0:'一般連結，直接點',n8:'一般連結，動畫 0.8 秒',s0:'App 連結，直接點',s8:'App 連結，動畫 0.8 秒'};
+let s;try{s=JSON.parse(localStorage[KEY])}catch{s={r:{},wait:null}}
 const save=()=>{try{localStorage[KEY]=JSON.stringify(s)}catch{}};
-// 每種跳法從 0.5 秒開始，成功就加長，失敗就停；0.5 秒就失敗時再試 0.3 秒
-function next(){for(const k in M){const r=s.r.filter(x=>x.k===k);if(!r.length)return{k,d:500};const l=r[r.length-1];if(l.v==='App'&&l.d>=500&&l.d<1100)return{k,d:UP[UP.indexOf(l.d)+1]};if(l.v!=='App'&&l.d===500)return{k,d:300}}return null}
-function go(t){s.wait=t;save();fx.style.setProperty('--d',t.d+'ms');fx.className='on';
-setTimeout(()=>{if(t.k==='A')location.href=URL_;else{const a=document.createElement('a');a.href=URL_;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}},t.d);
-setTimeout(draw,t.d+1500)}
-function draw(){fx.className='';const t=next();
-if(s.wait){m.innerHTML='<h1>剛剛打開的是什麼？</h1><p><small>動畫 '+s.wait.d/1000+' 秒</small></p><br><button data-v="App">Instagram App</button><button class="b" data-v="網頁">網頁版</button><button class="b" data-v="沒反應">沒有反應</button>';
-m.querySelectorAll('button').forEach(b=>b.onclick=()=>{s.r.push({...s.wait,v:b.dataset.v});s.wait=null;save();draw()});return}
-if(t){m.innerHTML='<h1>第 '+(s.r.length+1)+' 次測試</h1><p>按下按鈕，看它打開的是 Instagram App 還是網頁，<b>然後回到這一頁</b>。</p><p><small>大約 4 到 8 次就結束</small></p><br><button id="g">開始（動畫 '+t.d/1000+' 秒）</button>';document.getElementById('g').onclick=()=>go(t);return}
-const best=k=>Math.max(0,...s.r.filter(x=>x.k===k&&x.v==='App').map(x=>x.d))/1000;
-m.innerHTML='<h1>測完了，請截圖這一頁</h1><p><small>'+env+'　iOS '+(ios||'?').replace(/_/g,'.')+'</small></p><br><table><tr><th>跳法</th><th>動畫</th><th>打開</th></tr>'+s.r.map(x=>'<tr><td>'+M[x.k]+'</td><td>'+x.d/1000+' 秒</td><td>'+x.v+'</td></tr>').join('')+'</table><br><p>最長可用：同一頁 <b>'+best('A')+'</b> 秒、新分頁 <b>'+best('B')+'</b> 秒</p><br><button class="b" id="x">重新測試</button>';
-document.getElementById('x').onclick=()=>{s={r:[],wait:null};save();draw()}}
+// 一般連結直接點會開 App，就只要再測加動畫；不會開 App，就改測 App 專用連結
+function next(){for(const p in P){const v=w=>s.r[p+w];if(!v('n0'))return[p,'n0'];if(v('n0')==='App'){if(!v('n8'))return[p,'n8'];if(v('n8')==='App')continue}if(!v('s0'))return[p,'s0'];if(v('s0')==='App'&&!v('s8'))return[p,'s8']}return null}
+function draw(){fx.className='';const n=Object.keys(s.r).length;
+if(s.wait){const[p,w]=s.wait;m.innerHTML='<h1>剛剛打開的是什麼？</h1><p><small>'+P[p][0]+'　'+W[w]+'</small></p><br><button data-v="App">'+P[p][0]+' App 裡我的頁面</button><button class="b" data-v="網頁">網頁版</button><button class="b" data-v="沒反應">沒有反應或出現錯誤</button>';
+m.querySelectorAll('button').forEach(b=>b.onclick=()=>{s.r[p+w]=b.dataset.v;s.wait=null;save();draw()});return}
+const t=next();
+if(t){const[p,w]=t,u=P[p][w[0]==='n'?1:2],d=w[1]==='8'?800:0;m.innerHTML='<h1>第 '+(n+1)+' 次測試：'+P[p][0]+'</h1><p>按下按鈕，看它打開 App 還是網頁，<b>然後回到這一頁</b>。</p><p><small>'+W[w]+'</small></p><br><a id="g" href="'+u+'"'+(w[0]==='n'?' target="_blank" rel="noopener"':'')+'>打開 '+P[p][0]+'</a>';
+document.getElementById('g').onclick=e=>{s.wait=t;save();if(d){e.preventDefault();fx.style.setProperty('--d',d+'ms');fx.className='on';setTimeout(()=>location.href=u,d)}setTimeout(draw,d+1500)};return}
+m.innerHTML='<h1>測完了，請截圖這一頁</h1><p><small>'+env+'　iOS '+(ios||'?').replace(/_/g,'.')+'</small></p><br><table><tr><th>平台</th><th>方式</th><th>打開</th></tr>'+Object.keys(s.r).map(k=>'<tr><td>'+P[k.slice(0,2)][0]+'</td><td>'+W[k.slice(2)]+'</td><td>'+s.r[k]+'</td></tr>').join('')+'</table><br><button class="b" id="x">重新測試</button>';
+document.getElementById('x').onclick=()=>{s={r:{},wait:null};save();draw()}}
 addEventListener('pageshow',e=>{if(e.persisted)draw()});draw();
 </script>
 </body>
