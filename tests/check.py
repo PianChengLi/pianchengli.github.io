@@ -96,6 +96,13 @@ def main():
                 ok(f'{size} 版面', 0 <= r['n'][1] and r['n'][3] <= r['s'][1] + 2 and r['s'][3] <= r['a'][1] and r['a'][3] <= r['h'] and r['a'][0] >= 0 and r['a'][2] <= r['w'], r)
                 ok(f'{size} 五個連結與點按高度', [x[0] for x in r['links']] == list(LINKS.values()) and min(x[1] for x in r['links']) >= 44, r['links']); pg.context.close()
 
+            # 名片也放在 /social：打得開、五個連結都在、檔案都抓得到，網址有沒有結尾的斜線都可以
+            for tail in ('social', 'social/'):
+                c = b.new_context(viewport={'width': 390, 'height': 780}); pg = c.new_page(); miss = []; pg.on('response', lambda r: r.status >= 400 and miss.append(r.url)); pg.on('pageerror', lambda e: miss.append(str(e)))
+                pg.goto(host + '/' + tail); pg.wait_for_timeout(2500)
+                got = pg.evaluate("[...document.querySelectorAll('#all a')].map(x=>x.href)"); pic = pg.evaluate("!!self.__at&&__at(-1)")
+                ok(f'/{tail} 也是名片', got == list(LINKS.values()) and pic and not miss, (got, pic, miss)); c.close()
+
         # 3 五個動畫都畫得出來，最後停在該平台的顏色
         if '3' in part:
             pg, log = page(); until(pg, lambda: pg.evaluate('__at(-1)'), 20)

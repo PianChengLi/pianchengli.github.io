@@ -156,7 +156,7 @@ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),N=S.length,O=()=>tex(nu
 // 每一格最多上傳一張，才不會頓
 const T=S.map(()=>null),raw=S.map(()=>null),Q=[],mod=i=>((i%N)+N)%N;
 self.SCENE=(v,a)=>{const i=S.findIndex(s=>s.a===v);raw[i]=a;if(T[i]==='wait')up(i)};
-const get=i=>{if(T[i])return;T[i]='wait';if(raw[i])return up(i);const e=document.createElement('script');e.src='s'+S[i].a+'.js';e.onerror=()=>{T[i]=null;me.fail&&me.fail()};document.head.append(e)};
+const get=i=>{if(T[i])return;T[i]='wait';if(raw[i])return up(i);const e=document.createElement('script');e.src='/s'+S[i].a+'.js';e.onerror=()=>{T[i]=null;me.fail&&me.fail()};document.head.append(e)};
 const up=i=>{const a=T[i]={t:[null,null,null,null,null],n:0};raw[i].forEach((b,j)=>{const im=new Image();im.onload=()=>(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>Q.push([a,i,j,im]));im.src='data:image/webp;base64,'+b})};
 const pump=()=>{let q;while((q=Q.shift())&&T[q[1]]!==q[0]);if(!q)return;gl.activeTexture(gl.TEXTURE0);q[0].t[q[2]]=tex(q[3],0,q[2]===0||q[2]===4?gl.RGB:gl.RGBA);if(++q[0].n===5)q[0].ok=1;me.onload()};
 const set=i=>{const a=T[i];return a&&a.ok?a.t:[blank[i],none,none,none,none]};

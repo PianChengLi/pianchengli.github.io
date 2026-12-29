@@ -8,17 +8,19 @@
 <meta property="og:type" content="profile">
 <meta property="og:title" content="李駢成｜NKUST CCE">
 <meta property="og:description" content="Stay in touch.">
-<meta property="og:url" content="https://pianchengli.github.io/">
+<meta property="og:url" content="https://pianchengli.github.io/social/">
 <meta property="og:image" content="https://pianchengli.github.io/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e2d8c4">
-<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<link rel="preload" href="name.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin>
+<!-- 這個檔案同時是首頁和 /social（site/social/index.html 是指到這裡的連結），所以檔案路徑都要用 / 開頭 -->
+<link rel="canonical" href="https://pianchengli.github.io/social/">
+<link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
+<link rel="preload" href="/name.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/serif.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* 一頁列出全部平台，點下去播完 1.5 秒動畫再打開 App */
-@font-face{font-family:SerifD;src:url(serif.woff2) format("woff2");font-weight:200 900;font-display:swap}
-@font-face{font-family:NameTC;src:url(name.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:SerifD;src:url(/serif.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:NameTC;src:url(/name.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{color-scheme:light;--bg:#e2d8c4;--ink:#25211c}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang TC","Noto Sans TC",sans-serif}
@@ -49,14 +51,14 @@ a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offs
 <div id="ui"><h1 id="nm">李駢成</h1><p id="sb">NKUST CCE</p><nav id="all" aria-label="Social media"></nav></div>
 <div id="again"><a id="re"></a><button id="bk">All links</button></div>
 <button id="mv" hidden><span><b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.9.9 0 0 0 1.4.75l10-6.8a.9.9 0 0 0 0-1.5l-10-6.8A.9.9 0 0 0 8 5.2z"/></svg></b>Play motion</span></button>
-<script src="fx2.js?v=2"></script>
+<script src="/fx2.js?v=3"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
 // 動畫完整播完（1.55 秒）才跳轉。Safari 只把點擊後 1 秒內的計時器當成使用者操作，超過就會變成開網頁；
 // 等待 fetch 則可保留到 10 秒，所以從點下去開始就用很小的 HEAD 請求接力，iPhone 才會打開 App（已用 WebKit 實測）。
 // 不要改回「先用計時器等一下再接力」：手機一卡，計時器晚過 1 秒，就會變成開網頁
-const GO=1550,hold=(t0,go)=>{const step=()=>performance.now()-t0>=GO?go():fetch('name.woff2',{method:'HEAD',cache:'no-store'}).then(step,step);step()};
+const GO=1550,hold=(t0,go)=>{const step=()=>performance.now()-t0>=GO?go():fetch('/name.woff2',{method:'HEAD',cache:'no-store'}).then(step,step);step()};
 // 實際秒數 → 分鏡秒數（分鏡以 0.8 秒編排）：彈出來俐落，穿過紙圈放慢，最後慢慢停住
 const KEY=[[0,0],[.28,.2],[.86,.51],[1.26,.73],[1.55,.8]],warp=x=>{for(let i=1;i<KEY.length;i++){const[a,p]=KEY[i-1],[b,q]=KEY[i];if(x<b)return p+(x-a)/(b-a)*(q-p)}return .8+(x-1.55)*.5};
 // 刪掉或新增平台：這裡刪加一整行，上面 <noscript> 的連結也要一起改；動畫寫在 fx2.js 的 LAY，編號就是這裡的順序
