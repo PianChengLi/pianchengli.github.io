@@ -70,6 +70,14 @@ def main():
         # 記下每次點擊的時間，以及點擊後第一個接力請求的時間
         SPY = "{self.__c=[];self.__f=[];const o=self.fetch;self.fetch=(...a)=>{__f.push(performance.now());return o(...a)};addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#all a'))__c.push(performance.now())},true)}"
 
+        # 檢查線上網站時，先確認線上就是這份最新的檔案；部署失敗時線上會停在舊版，其他檢查照樣會過
+        if a.url:
+            c = b.new_context(); old = []
+            for f in ['', 'social', 'fx2.js?v=3', 'og-2.jpg']:
+                r = c.request.get(f'{host}/{f}'); want = open(ROOT + '/site/' + (f.split('?')[0] if '.' in f else 'index.html'), 'rb').read()
+                if r.status != 200 or r.body() != want: old.append((f or '首頁', r.status))
+            ok('線上是最新版本', not old, old); c.close()
+
         # 1 五個平台：動畫播完才跳、網址正確、回來後清單還在；同一頁連點第二輪也一樣
         if '1' in part:
             pg, log = page(init=SPY)
