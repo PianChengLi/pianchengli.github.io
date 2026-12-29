@@ -1,4 +1,4 @@
-// 【樣品】封面列出全部平台，點下去播動畫再打開 App。改自 fx.js
+// 封面列出全部平台，點下去播動畫再打開 App
 // 封面與 Instagram 用 Blender 渲染的紙雕圖（s6.js、s1.js）；其他四個平台的紙片全部即時畫，不用下載圖，放大也不會糊
 self.FX=function(cv,S){
 const gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!gl)throw Error('WebGL');if(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)<12)throw Error('GPU');
