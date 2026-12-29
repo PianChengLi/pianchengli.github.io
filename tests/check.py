@@ -118,6 +118,11 @@ def main():
             k = len(log['nav']); row(pg, 0).click(); until(pg, lambda: len(log['nav']) > k); pg.evaluate(lose); pg.wait_for_timeout(300); back(pg); pg.wait_for_timeout(300)
             ok('跳到 App 時資源被收回，回來仍看得到清單', pg.evaluate(LIST_OK) and not log['err'], (pg.evaluate("getComputedStyle(all).visibility"), log['err']))
             row(pg, 1).click(); ok('資源沒恢復時連結仍可用', until(pg, lambda: log['nav'][-1][0] == LINKS['LINE'], 4), log['nav'][-1:]); pg.context.close()
+            # 剛打開、動畫還在背景準備的時候被收回：在不同時間點各試一次
+            err = []
+            for ms in range(150, 1350, 100):
+                pg, log = page(wait=ms); pg.evaluate(lose + ';const q=requestAnimationFrame;q(()=>0)'); pg.wait_for_timeout(250); err += [(ms, e) for e in log['err']]; pg.context.close()
+            ok('剛打開就被收回也不出錯', not err, err)
 
         # 5 完全不支援 WebGL、關閉 JavaScript、網路很慢（背景圖晚 5 秒才到）
         if '5' in part:

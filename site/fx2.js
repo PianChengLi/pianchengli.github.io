@@ -161,7 +161,8 @@ const up=i=>{const a=T[i]={t:[null,null,null,null,null],n:0};raw[i].forEach((b,j
 const pump=()=>{let q;while((q=Q.shift())&&T[q[1]]!==q[0]);if(!q)return;gl.activeTexture(gl.TEXTURE0);q[0].t[q[2]]=tex(q[3],0,q[2]===0||q[2]===4?gl.RGB:gl.RGBA);if(++q[0].n===5)q[0].ok=1;me.onload()};
 const set=i=>{const a=T[i];return a&&a.ok?a.t:[blank[i],none,none,none,none]};
 const c3=(l,h)=>gl.uniform3fv(l,rgb(h).map(x=>x/255));
-const me={dpr:1.5,onload(){},pending:()=>Q.length,ready:i=>!!(T[i]&&T[i].ok),load:get,
+const me={dpr:1.5,onload(){},lost:()=>gl.isContextLost(), // 資源被收回到瀏覽器通知之間有空檔，這時不能再畫
+pending:()=>Q.length,ready:i=>!!(T[i]&&T[i].ok),load:get,
 // 先畫一個像素，讓顯示卡把這個動畫編譯好；同一格接著會重畫整個畫面，所以看不到
 warm(i){const{P:p,u}=P(i);gl.useProgram(p);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,1,1);gl.uniform2f(u.rs,390,700);gl.uniform1f(u.k,.3);gl.uniform1f(u.zA,1);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST)},
 // 把清單畫成一張圖，轉場時代替網頁文字，紙片的影子才會落在上面

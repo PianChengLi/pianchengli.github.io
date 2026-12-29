@@ -49,7 +49,7 @@ a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offs
 <div id="ui"><h1 id="nm">李駢成</h1><p id="sb">NKUST CCE</p><nav id="all" aria-label="Social media"></nav></div>
 <div id="again"><a id="re"></a><button id="bk">All links</button></div>
 <button id="mv" hidden><span><b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.9.9 0 0 0 1.4.75l10-6.8a.9.9 0 0 0 0-1.5l-10-6.8A.9.9 0 0 0 8 5.2z"/></svg></b>Play motion</span></button>
-<script src="fx2.js"></script>
+<script src="fx2.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -138,7 +138,7 @@ self.__at=(t,k=1,x=W/2,y=0)=>{self.__stop=1;fly=t<0?null:{k,x,y:y||$('all').getB
 // 量測：網址加 ?fps 時，左上角顯示最近 300 格的每格時間；平常不建立任何元素
 const meter=/[?&]fps\b/.test(location.search)&&(()=>{const e=document.createElement('pre'),a=[];let i=0;e.id='fps';e.setAttribute('aria-hidden','true');e.style.cssText='position:fixed;left:8px;top:8px;margin:0;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.78);color:#fff;font:600 14px/1.45 ui-monospace,Menlo,monospace;pointer-events:none';document.body.append(e);
 return g=>{a[i++%300]=g;if(i%10)return;const s=[...a].sort((x,y)=>x-y),at=q=>s[Math.floor((s.length-1)*q)].toFixed(1);e.textContent=`中位數 ${at(.5)} ms\n95% ${at(.95)} ms\n解析度 ${fx?fx.dpr:'純色版'}\n畫面 ${W}×${H}\n格數 ${s.length}`}})();
-function loop(ms){if(self.__stop)return;requestAnimationFrame(loop);if(meter&&last)meter(ms-last);if(document.hidden||!fx)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;for(const i of[0,1])tilt[i]+=(tg[i]-tilt[i])*(1-Math.exp(-dt*4));
+function loop(ms){if(self.__stop)return;requestAnimationFrame(loop);if(meter&&last)meter(ms-last);if(document.hidden||!fx||fx.lost())return;const dt=Math.min(.1,(ms-last)/1000);last=ms;for(const i of[0,1])tilt[i]+=(tg[i]-tilt[i])*(1-Math.exp(-dt*4));
 if(still&&!dirty&&!fx.pending())return;dirty=false;if(!fly&&!still&&fx.ready(0)&&ms-wt>160&&!fx.pending()){if(warm.length){wt=ms;fx.warm(warm.shift())}else if(!uiok)paintUI()}
 if(fly)fly.t=warp((performance.now()-fly.t0)/1000);frame(still?0:ms/1000);
 slow=dt>.027?slow+1:Math.max(0,slow-1);if(slow>45&&fx.dpr>1){fx.dpr-=.25;slow=0;mkey=''}}
